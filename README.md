@@ -14,6 +14,12 @@ An abstractive text summarization project built with **T5-small**, **PyTorch**, 
 
 Python · PyTorch · Hugging Face Transformers · T5 · FastAPI · HTML · CSS · JavaScript
 
+## Project visuals
+
+![Text summarizer project banner](assets/project-banner.svg)
+
+![Summarization workflow](assets/workflow.svg)
+
 ## Workflow
 
 1. Prepare and preprocess the SAMSum dialogue dataset.
@@ -29,6 +35,9 @@ Python · PyTorch · Hugging Face Transformers · T5 · FastAPI · HTML · CSS �
 huggingface-text-summarizer/
 ├── app.py
 ├── index.html
+├── assets/
+│   ├── project-banner.svg
+│   └── workflow.svg
 ├── notebooks/
 │   └── text_summarizer.ipynb
 ├── data/
