@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="300" viewBox="0 0 1400 300">
+<rect width="1400" height="300" rx="24" fill="#0f172a"/>
+<g font-family="Arial,sans-serif" text-anchor="middle">
+<g fill="#17264a" stroke="#5266a5" stroke-width="2"><rect x="35" y="88" width="210" height="120" rx="16"/><rect x="315" y="88" width="210" height="120" rx="16"/><rect x="595" y="88" width="210" height="120" rx="16"/><rect x="875" y="88" width="210" height="120" rx="16"/><rect x="1155" y="88" width="210" height="120" rx="16"/></g>
+<g fill="#edf2ff" font-size="23" font-weight="700"><text x="140" y="143">Dialogue</text><text x="420" y="143">Preprocess</text><text x="700" y="143">Tokenizer</text><text x="980" y="143">T5 Model</text><text x="1260" y="143">Summary</text></g>
+<g fill="#9aa8c2" font-size="15"><text x="140" y="174">Input text</text><text x="420" y="174">Clean &amp; prepare</text><text x="700" y="174">Input IDs</text><text x="980" y="174">Fine-tuned</text><text x="1260" y="174">Generated text</text></g>
+<g stroke="#62d6c5" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M255 148h48m-12-12 12 12-12 12"/><path d="M535 148h48m-12-12 12 12-12 12"/><path d="M815 148h48m-12-12 12 12-12 12"/><path d="M1095 148h48m-12-12 12 12-12 12"/></g>
+</g></svg>
