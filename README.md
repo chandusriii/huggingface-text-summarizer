@@ -67,7 +67,7 @@ The dataset files are not included in this repository. Follow the instructions i
    pip install -r requirements.txt
    ```
 
-4. Place the three SAMSum CSV files in the `data/` directory.
+4. Place the three SAMSum CSV files in the repository root, beside this README. The original classroom notebook reads the CSV files by filename from its working directory.
 
 5. Open the notebook:
 
