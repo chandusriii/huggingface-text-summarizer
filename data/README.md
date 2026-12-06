@@ -1,10 +1,12 @@
 # SAMSum dataset files
 
-The notebook expects the following CSV files in this directory:
+The original classroom notebook reads these CSV files by filename from its working directory:
 
 - `samsum-train.csv`
 - `samsum-validation.csv`
 - `samsum-test.csv`
+
+For the notebook to run without changing its original paths, place all three CSV files in the repository root (the same folder as `README.md`).
 
 Expected columns:
 
@@ -12,6 +14,4 @@ Expected columns:
 - `dialogue`
 - `summary`
 
-Download the SAMSum dataset from its original distribution or the source provided by your instructor, then save the CSV files using the exact names above.
-
-The CSV files are intentionally not committed to this repository. Keep the downloaded data in this directory locally; do not upload private or restricted copies.
+Download the SAMSum dataset from its original distribution or use the files provided by your instructor. The dataset files are intentionally not committed to this repository.
