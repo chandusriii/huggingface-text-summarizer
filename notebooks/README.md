@@ -1,7 +1,5 @@
 # Notebook
 
-Place the original classroom notebook here as:
+The original classroom notebook is stored here as `text_summarizer.ipynb`.
 
-`text_summarizer.ipynb`
-
-Keep the notebook implementation as taught in class. Run it from the repository root after placing the SAMSum CSV files in `data/`, or update the notebook's CSV paths to match the directory in which the files are stored.
+To keep the notebook unchanged, run it with the repository root as the working directory and place the three SAMSum CSV files in that root directory. See [../data/README.md](../data/README.md).
