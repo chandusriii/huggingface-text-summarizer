@@ -4,3 +4,5 @@ transformers>=4.40,<5.0
 sentencepiece>=0.1.99
 accelerate>=0.24
 jupyter>=1.0
+fastapi>=0.110
+uvicorn[standard]>=0.27
