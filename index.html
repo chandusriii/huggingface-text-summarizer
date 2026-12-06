@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="An abstractive text summarization demo powered by a fine-tuned T5 model.">
+  <title>Text Summarizer | T5 + Hugging Face</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1020; --panel:#121a2d; --line:#26334d; --muted:#9aa8c2; --text:#edf2ff; --accent:#8b9cff; --accent2:#62d6c5; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif; background:radial-gradient(ellipse at 15% 0%,#1b2850 0,transparent 38%),var(--bg); color:var(--text); }
+    .wrap { width:min(1050px,92%); margin:0 auto; padding:52px 0 36px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:56px; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:700; letter-spacing:.02em; }
+    .logo { width:38px; height:38px; display:grid; place-items:center; border:1px solid #5265a5; border-radius:12px; color:var(--accent2); background:#172342; font-size:19px; }
+    .tag { border:1px solid var(--line); color:var(--muted); padding:8px 12px; border-radius:999px; font-size:12px; }
+    .hero { max-width:760px; margin:0 auto 34px; text-align:center; }
+    .eyebrow { color:var(--accent2); text-transform:uppercase; letter-spacing:.19em; font-size:11px; font-weight:800; }
+    h1 { margin:14px 0 12px; font-size:clamp(36px,6vw,62px); line-height:1.04; letter-spacing:-.045em; }
+    h1 span { color:var(--accent); }
+    .hero p { margin:0 auto; max-width:650px; color:var(--muted); line-height:1.7; font-size:16px; }
+    .workspace { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .card { background:linear-gradient(160deg,rgba(23,34,58,.96),rgba(15,23,40,.96)); border:1px solid var(--line); border-radius:18px; padding:22px; box-shadow:0 18px 50px #0002; }
+    .card-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+    h2 { margin:0; font-size:15px; letter-spacing:.01em; }
+    .hint { color:var(--muted); font-size:12px; }
+    textarea { width:100%; min-height:260px; resize:vertical; border:1px solid #2b3a59; outline:none; border-radius:12px; padding:16px; color:var(--text); background:#0c1426; font:14px/1.65 inherit; font-family:inherit; }
+    textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px #8b9cff20; }
+    .actions { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:14px; }
+    button { border:0; border-radius:10px; padding:12px 18px; background:linear-gradient(100deg,#8293ff,#68d9c8); color:#081322; font-weight:800; cursor:pointer; transition:transform .15s,opacity .15s; }
+    button:hover { transform:translateY(-1px); } button:disabled { opacity:.55; cursor:wait; transform:none; }
+    .secondary { background:transparent; border:1px solid var(--line); color:var(--muted); font-weight:600; }
+    .output { min-height:260px; padding:17px; border-radius:12px; border:1px dashed #344363; background:#0c1426; color:#dce6fb; line-height:1.8; white-space:pre-wrap; }
+    .placeholder { color:#71809e; }
+    .status { min-height:20px; margin-top:10px; color:var(--muted); font-size:12px; }
+    .features { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:28px 0 0; }
+    .feature { border:1px solid var(--line); border-radius:999px; padding:8px 12px; color:#b7c4df; font-size:12px; }
+    footer { text-align:center; margin-top:44px; color:#71809e; font-size:12px; }
+    @media(max-width:760px) { .wrap{padding-top:28px} header{margin-bottom:42px} .workspace{grid-template-columns:1fr} .card{padding:17px} }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand"><div class="logo">Σ</div><span>TEXT LAB</span></div>
+      <div class="tag">NLP · TRANSFORMERS · T5</div>
+    </header>
+    <section class="hero">
+      <div class="eyebrow">Abstractive text summarization</div>
+      <h1>Less text.<br><span>More meaning.</span></h1>
+      <p>Turn long conversations into concise summaries with a fine-tuned T5 sequence-to-sequence model.</p>
+    </section>
+    <section class="workspace" aria-label="Summarization workspace">
+      <div class="card">
+        <div class="card-head"><h2>Input dialogue</h2><span class="hint" id="count">0 / 12,000</span></div>
+        <textarea id="source" maxlength="12000" placeholder="Paste a conversation or dialogue here..."></textarea>
+        <div class="actions">
+          <button class="secondary" id="sample" type="button">Load example</button>
+          <button id="summarize" type="button">Generate summary ↗</button>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Generated summary</h2><span class="hint">T5 output</span></div>
+        <div class="output" id="result" aria-live="polite"><span class="placeholder">Your concise summary will appear here.</span></div>
+        <div class="actions"><span class="hint">Review generated text before reuse.</span><button class="secondary" id="copy" type="button">Copy summary</button></div>
+      </div>
+    </section>
+    <div class="features"><span class="feature">T5-small</span><span class="feature">Hugging Face Transformers</span><span class="feature">PyTorch</span><span class="feature">SAMSum dialogue data</span></div>
+    <footer>Built to explore transformer-based abstractive summarization.</footer>
+  </main>
+  <script>
+    const input = document.getElementById('source');
+    const count = document.getElementById('count');
+    const button = document.getElementById('summarize');
+    const result = document.getElementById('result');
+    const status = document.getElementById('status');
+    input.addEventListener('input', () => count.textContent = input.value.length.toLocaleString() + ' / 12,000');
+    document.getElementById('sample').addEventListener('click', () => {
+      input.value = "Person A: Hey, are we still meeting for the project today?\nPerson B: Yes, let's meet at the library at 4 PM.\nPerson A: Great. I will bring the notes and the laptop.\nPerson B: Perfect. I will prepare the presentation slides before then.";
+      input.dispatchEvent(new Event('input'));
+      status.textContent = 'Example dialogue loaded.';
+    });
+    button.addEventListener('click', async () => {
+      const text = input.value.trim();
+      if (text.length < 20) { status.textContent = 'Please enter at least 20 characters.'; return; }
+      button.disabled = true; button.textContent = 'Summarizing…'; status.textContent = 'The model is generating your summary.';
+      result.textContent = 'Working on your summary…';
+      try {
+        const response = await fetch('/api/summarize', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text}) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || 'Request failed.');
+        result.textContent = data.summary;
+        status.textContent = 'Summary generated successfully.';
+      } catch (error) {
+        result.textContent = 'Unable to generate a summary.';
+        status.textContent = error.message;
+      } finally { button.disabled = false; button.textContent = 'Generate summary ↗'; }
+    });
+    document.getElementById('copy').addEventListener('click', async () => {
+      const text = result.textContent.trim();
+      if (!text || text === 'Your concise summary will appear here.') { status.textContent = 'There is no summary to copy yet.'; return; }
+      try { await navigator.clipboard.writeText(text); status.textContent = 'Summary copied to clipboard.'; }
+      catch { status.textContent = 'Clipboard access is unavailable in this browser.'; }
+    });
+  </script>
+</body>
+</html>
