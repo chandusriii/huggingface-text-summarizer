@@ -1,21 +1,34 @@
 # Hugging Face Text Summarizer
 
-A classroom learning project that fine-tunes the **T5-small** sequence-to-sequence model for dialogue summarization using the **SAMSum** dataset.
+An abstractive text summarization project built with **T5-small**, **PyTorch**, and **Hugging Face Transformers**. The project explores how a pretrained sequence-to-sequence Transformer can be fine-tuned to turn conversational text into concise summaries, with a lightweight web interface for trying the model.
 
-The implementation follows the workflow taught in class: data loading and preprocessing, tokenization with the Hugging Face tokenizer, model fine-tuning with `Trainer`, saving/reloading the model, and generating a summary for a dialogue.
+## Highlights
 
-## Project details
+- Fine-tuning a pretrained T5-small model for dialogue summarization.
+- Text cleaning, tokenization, and sequence-to-sequence model training.
+- Generating summaries with beam search.
+- Serving the locally saved model through a FastAPI backend.
+- A responsive HTML interface for entering dialogue and viewing generated summaries.
 
-- **Task:** Abstractive dialogue summarization
-- **Pre-trained model:** `t5-small`
-- **Dataset:** SAMSum
-- **Main libraries:** Python, Pandas, PyTorch, Hugging Face Transformers
-- **Training interface:** Hugging Face `Trainer`
+## Tech stack
+
+Python · PyTorch · Hugging Face Transformers · T5 · FastAPI · HTML · CSS · JavaScript
+
+## Workflow
+
+1. Prepare and preprocess the SAMSum dialogue dataset.
+2. Tokenize dialogue inputs and target summaries with the T5 tokenizer.
+3. Fine-tune T5-small using the Hugging Face Trainer.
+4. Save the trained model and tokenizer locally.
+5. Load the saved model in the FastAPI application.
+6. Submit dialogue through the web interface and display the generated summary.
 
 ## Repository structure
 
 ```text
 huggingface-text-summarizer/
+├── app.py
+├── index.html
 ├── notebooks/
 │   └── text_summarizer.ipynb
 ├── data/
@@ -28,69 +41,72 @@ huggingface-text-summarizer/
 
 ## Dataset
 
-The notebook expects these CSV files in the `data/` directory:
+This project uses the **SAMSum** dialogue summarization dataset. The notebook expects these CSV files in the repository root:
 
 - `samsum-train.csv`
 - `samsum-validation.csv`
 - `samsum-test.csv`
 
-Each CSV contains the dialogue summarization fields used by the project: `id`, `dialogue`, and `summary`.
+Each file contains `id`, `dialogue`, and `summary` columns. Dataset files are not committed to this repository; see [data/README.md](data/README.md) for setup guidance and obtain the data from its authorised distribution.
 
-The dataset files are not included in this repository. Follow the instructions in [data/README.md](data/README.md) to place them locally.
+## Run locally
 
-## Setup
+### 1. Clone and install
 
-1. Clone this repository:
+```bash
+git clone https://github.com/chandusriii/huggingface-text-summarizer.git
+cd huggingface-text-summarizer
+python -m venv .venv
+```
 
-   ```bash
-   git clone https://github.com/chandusriii/huggingface-text-summarizer.git
-   cd huggingface-text-summarizer
-   ```
+Activate the environment:
 
-2. Create and activate a virtual environment:
+**Windows**
+```powershell
+.venv\Scripts\activate
+```
 
-   **Windows**
-   ```bash
-   python -m venv .venv
-   .venv\Scripts\activate
-   ```
+**macOS / Linux**
+```bash
+source .venv/bin/activate
+```
 
-   **macOS / Linux**
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate
-   ```
+Install dependencies:
 
-3. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+### 2. Train or place the fine-tuned model
 
-4. Place the three SAMSum CSV files in the repository root, beside this README. The original classroom notebook reads the CSV files by filename from its working directory.
+Run the notebook at `notebooks/text_summarizer.ipynb` after placing the three SAMSum CSV files in the repository root. The notebook is configured to save the model and tokenizer in:
 
-5. Open the notebook:
+```text
+saved_summary_model/
+```
 
-   ```bash
-   jupyter notebook notebooks/text_summarizer.ipynb
-   ```
+The web app expects this folder beside `app.py`. It is generated locally and should not be committed to Git.
 
-Run the notebook cells in order. Training time depends on your hardware. The notebook saves the fine-tuned model and tokenizer to its configured output directory.
+### 3. Start the web application
 
-## Example use
+```bash
+uvicorn app:app --reload
+```
 
-The notebook demonstrates generating a summary from an input dialogue using the fine-tuned T5 model.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
 
-## Learning reference
+The first summarization request loads the model into memory. The app uses CUDA when available and otherwise runs on CPU. The first load can take a little time.
 
-This is a classroom learning project. The implementation was taught as part of coursework and is documented here as a learning exercise. The related reference project is:
+## API
 
-- [Summarizer-HF by shradha-khapra](https://github.com/shradha-khapra/Summarizer-HF)
+- `GET /` — serves the web interface.
+- `GET /api/health` — reports application and local model availability.
+- `POST /api/summarize` — accepts JSON in the form `{"text": "..." }` and returns `{"summary": "..." }`.
 
-Please refer to the original repository for its own license and attribution terms.
+Interactive API documentation is available at `/docs` while the server is running.
 
 ## Notes
 
-- Model weights and training outputs are generated locally and are not committed.
-- The SAMSum dataset is kept outside Git to avoid adding large data files.
-- This repository documents the classroom implementation; it does not claim independently developed model architecture or benchmark results.
+- The web interface requires a locally fine-tuned model in `saved_summary_model/`; it does not download model weights automatically.
+- Training outputs, model checkpoints, virtual environments, and dataset files should remain outside Git.
+- Generated summaries should be reviewed before being used in important contexts.
