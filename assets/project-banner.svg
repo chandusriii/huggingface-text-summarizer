@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="420" viewBox="0 0 1400 420">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17264a"/><stop offset="1" stop-color="#0b1020"/></linearGradient><linearGradient id="glow" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#8b9cff"/><stop offset="1" stop-color="#62d6c5"/></linearGradient></defs>
+<rect width="1400" height="420" rx="28" fill="url(#bg)"/><circle cx="1160" cy="90" r="230" fill="#647cff" opacity=".09"/><circle cx="1260" cy="340" r="180" fill="#62d6c5" opacity=".08"/>
+<g fill="none" stroke="#7085c8" stroke-width="2" opacity=".45"><path d="M850 95h150l45 45h190"/><path d="M850 160h110l50 50h230"/><path d="M850 225h170l45-45h180"/><path d="M850 290h120l55 55h220"/></g>
+<g fill="#182849" stroke="#5369a8" stroke-width="2"><rect x="1035" y="70" width="165" height="62" rx="13"/><rect x="1080" y="160" width="190" height="62" rx="13"/><rect x="1035" y="250" width="165" height="62" rx="13"/></g>
+<g fill="#cbd7ff" font-family="Arial,sans-serif" font-size="18" text-anchor="middle"><text x="1117" y="108">TOKENIZE</text><text x="1175" y="198">T5 TRANSFORMER</text><text x="1117" y="288">GENERATE</text></g>
+<g fill="#edf2ff" font-family="Arial,sans-serif"><text x="90" y="135" font-size="18" letter-spacing="7" fill="#62d6c5" font-weight="700">NLP · DEEP LEARNING</text><text x="90" y="220" font-size="62" font-weight="700">TEXT</text><text x="90" y="292" font-size="62" font-weight="700" fill="url(#glow)">SUMMARIZER</text><text x="94" y="345" font-size="20" fill="#9aa8c2">Abstractive dialogue summarization with T5 + Hugging Face</text></g>
+<g fill="#62d6c5"><circle cx="980" cy="95" r="5"/><circle cx="1020" cy="210" r="5"/><circle cx="980" cy="300" r="5"/></g>
+</svg>
