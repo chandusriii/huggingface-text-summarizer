@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local model artifacts and training outputs
+saved_summary_model/
+checkpoints/
+runs/
