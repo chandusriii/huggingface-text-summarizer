@@ -1,33 +1,77 @@
-# Hugging Face Text Summarizer
+# Dialogue Text Summarizer
 
-An abstractive text summarization project built with **T5-small**, **PyTorch**, and **Hugging Face Transformers**. The project explores how a pretrained sequence-to-sequence Transformer can be fine-tuned to turn conversational text into concise summaries, with a lightweight web interface for trying the model.
+An abstractive dialogue summarization application built by fine-tuning **T5-small** on the **SAMSum** dataset. It converts multi-speaker conversations into short, readable summaries and serves the locally saved model through a **FastAPI** backend with a simple HTML/CSS/JavaScript interface.
 
-## Highlights
+The project covers the end-to-end workflow: dataset preparation, text preprocessing, tokenization, Transformer fine-tuning, local model saving, API integration, and browser-based inference.
 
-- Fine-tuning a pretrained T5-small model for dialogue summarization.
-- Text cleaning, tokenization, and sequence-to-sequence model training.
-- Generating summaries with beam search.
-- Serving the locally saved model through a FastAPI backend.
-- A responsive HTML interface for entering dialogue and viewing generated summaries.
+## Features
+
+- Fine-tuned T5-small sequence-to-sequence Transformer for conversational summarization.
+- Preprocessing of dialogue and reference summaries.
+- Hugging Face tokenizer and Trainer-based model training.
+- Local inference using the saved model and tokenizer.
+- FastAPI endpoints for health checks and summary generation.
+- Browser interface to submit a conversation and view its generated summary.
+- CPU inference support, with CUDA used when available.
 
 ## Tech stack
 
-Python · PyTorch · Hugging Face Transformers · T5 · FastAPI · HTML · CSS · JavaScript
+**Python · PyTorch · Hugging Face Transformers · T5-small · SAMSum · FastAPI · HTML · CSS · JavaScript**
 
-## Project visuals
+## Project workflow
 
-![Text summarizer project banner](assets/project-banner.svg)
+1. Load the SAMSum dialogue dataset.
+2. Select training and validation samples for the Colab training run.
+3. Clean the dialogue and target summary text.
+4. Tokenize dialogue inputs and summary labels using the T5 tokenizer.
+5. Fine-tune the pretrained T5-small model.
+6. Save the fine-tuned model and tokenizer locally.
+7. Load the saved model in the FastAPI application.
+8. Send conversation text from the web interface to the API and display the generated summary.
 
 ![Summarization workflow](assets/workflow.svg)
 
-## Workflow
+## Model training
 
-1. Prepare and preprocess the SAMSum dialogue dataset.
-2. Tokenize dialogue inputs and target summaries with the T5 tokenizer.
-3. Fine-tune T5-small using the Hugging Face Trainer.
-4. Save the trained model and tokenizer locally.
-5. Load the saved model in the FastAPI application.
-6. Submit dialogue through the web interface and display the generated summary.
+The model was fine-tuned from the pretrained `t5-small` checkpoint using the SAMSum dataset.
+
+| Setting | Value |
+| --- | --- |
+| Base model | `t5-small` |
+| Dataset | SAMSum |
+| Training examples used | 4,000 |
+| Validation examples used | 500 |
+| Epochs | 6 |
+| Batch size | 8 |
+| Maximum input length | 512 tokens |
+| Maximum target length | 150 tokens |
+| Training framework | Hugging Face Transformers Trainer |
+| Runtime environment | Google Colab |
+
+### Recorded training output
+
+- Global steps: **3,000**
+- Training loss: **1.6704**
+- Training runtime: **701.59 seconds** (about 11.7 minutes)
+
+These are the recorded results from this training run, not a claim of benchmark-level performance.
+
+## What the model does well
+
+T5-small is a compact encoder-decoder Transformer. In this project, it can produce concise, readable summaries that capture the main topic and central information in many short conversations.
+
+## Current limitations
+
+Qualitative checks with custom conversations showed that the model can sometimes:
+
+- Leave out secondary details such as amounts, dates, or action items.
+- Miss an important change or cancellation later in a conversation.
+- Preserve an earlier statement even when a later message corrects it.
+- Lose details when the input is long or contains several related events.
+
+For example, in a conversation where travel plans were cancelled because of bad weather, one generated summary still described the participants as going to the beach. This illustrates why generated summaries should be checked for factual accuracy, especially around negation, corrections, and changed plans.
+
+These checks were manual examples, not a formal evaluation benchmark. No ROUGE or BERTScore result is reported here.
 
 ## Repository structure
 
@@ -48,31 +92,40 @@ huggingface-text-summarizer/
 └── .gitignore
 ```
 
+The fine-tuned model directory, `saved_summary_model/`, is created locally after training and is intentionally not committed to this repository.
+
 ## Dataset
 
-This project uses the **SAMSum** dialogue summarization dataset. The notebook expects these CSV files in the repository root:
+This project uses the **SAMSum** dataset, which contains chat-style dialogues paired with human-written summaries.
+
+The notebook expects these CSV files in the repository root:
 
 - `samsum-train.csv`
 - `samsum-validation.csv`
 - `samsum-test.csv`
 
-Each file contains `id`, `dialogue`, and `summary` columns. Dataset files are not committed to this repository; see [data/README.md](data/README.md) for setup guidance and obtain the data from its authorised distribution.
+Each CSV is expected to contain `id`, `dialogue`, and `summary` columns. Dataset files are not included in this repository. See [data/README.md](data/README.md) for setup guidance and obtain the dataset from its authorised distribution.
+
+For the documented Colab training run, 4,000 training rows and 500 validation rows were sampled from the available training and validation data using `random_state=42`.
 
 ## Run locally
 
-### 1. Clone and install
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/chandusriii/huggingface-text-summarizer.git
 cd huggingface-text-summarizer
+```
+
+### 2. Create and activate a virtual environment
+
+```bash
 python -m venv .venv
 ```
 
-Activate the environment:
-
-**Windows**
+**Windows PowerShell**
 ```powershell
-.venv\Scripts\activate
+.venv\Scripts\Activate.ps1
 ```
 
 **macOS / Linux**
@@ -80,42 +133,68 @@ Activate the environment:
 source .venv/bin/activate
 ```
 
-Install dependencies:
+### 3. Install dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-### 2. Train or place the fine-tuned model
+### 4. Add the fine-tuned model
 
-Run the notebook at `notebooks/text_summarizer.ipynb` after placing the three SAMSum CSV files in the repository root. The notebook is configured to save the model and tokenizer in:
+Run `notebooks/text_summarizer.ipynb` after placing the required SAMSum CSV files in the repository root. The notebook saves the trained model and tokenizer to:
 
 ```text
 saved_summary_model/
 ```
 
-The web app expects this folder beside `app.py`. It is generated locally and should not be committed to Git.
+Place that folder beside `app.py`. The web application expects the local fine-tuned model; it does not automatically download the trained weights.
 
-### 3. Start the web application
+### 5. Start the application
 
 ```bash
-uvicorn app:app --reload
+python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
+Open **http://127.0.0.1:8000** in your browser.
 
-The first summarization request loads the model into memory. The app uses CUDA when available and otherwise runs on CPU. The first load can take a little time.
+The model is loaded when the application handles its first summarization request. CPU is supported; CUDA is used when available. The initial model load may take a little time.
 
-## API
+## API endpoints
 
-- `GET /` — serves the web interface.
-- `GET /api/health` — reports application and local model availability.
-- `POST /api/summarize` — accepts JSON in the form `{"text": "..." }` and returns `{"summary": "..." }`.
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/` | Serves the web interface |
+| GET | `/api/health` | Reports application and local model availability |
+| POST | `/api/summarize` | Accepts dialogue text and returns a generated summary |
 
-Interactive API documentation is available at `/docs` while the server is running.
+Example request:
+
+```json
+{
+  "text": "Alex: Are we meeting at 5?\nSam: Can we make it 6 instead?\nAlex: Sure, see you at 6."
+}
+```
+
+Example response shape:
+
+```json
+{
+  "summary": "Alex and Sam agree to meet at 6."
+}
+```
+
+Interactive API documentation is available at **http://127.0.0.1:8000/docs** while the server is running.
+
+## Future improvements
+
+- Evaluate on the held-out SAMSum test split using ROUGE and/or BERTScore.
+- Expand training beyond the sampled subset and compare results.
+- Improve handling of negation, corrections, cancellations, and chronological changes.
+- Add automated tests for API responses and summarization edge cases.
 
 ## Notes
 
-- The web interface requires a locally fine-tuned model in `saved_summary_model/`; it does not download model weights automatically.
-- Training outputs, model checkpoints, virtual environments, and dataset files should remain outside Git.
-- Generated summaries should be reviewed before being used in important contexts.
+- This is an educational and portfolio project demonstrating a fine-tuned text-generation model integrated into a working web application.
+- T5-small was selected as a lightweight model; it may omit details and should not be treated as a perfect fact extractor.
+- Review generated summaries before relying on them for important decisions.
+- Keep datasets, model checkpoints, virtual environments, and other large training artifacts out of Git.
