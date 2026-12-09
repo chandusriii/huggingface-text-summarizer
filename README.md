@@ -108,6 +108,23 @@ Each CSV is expected to contain `id`, `dialogue`, and `summary` columns. Dataset
 
 For the documented Colab training run, 4,000 training rows and 500 validation rows were sampled from the available training and validation data using `random_state=42`.
 
+## Run the notebook in Google Colab
+
+You can reproduce the training workflow yourself in Google Colab. You do not need to clone the repository onto your computer first.
+
+1. Open [the training notebook](notebooks/text_summarizer.ipynb) in GitHub.
+2. Select **Open in Colab** (or download the notebook and upload it to [Google Colab](https://colab.research.google.com/)).
+3. In Colab, select **Runtime → Change runtime type** and choose a GPU if one is available. CPU also works but training will take longer.
+4. Run the setup cell and upload the three SAMSum CSV files when prompted: `samsum-train.csv`, `samsum-validation.csv`, and `samsum-test.csv`. The notebook trains using the train and validation files; the test file is included for future evaluation.
+5. Run the remaining cells from top to bottom. The notebook samples 4,000 training rows and 500 validation rows (with `random_state=42`), preprocesses and tokenizes them, fine-tunes T5-small, and saves the model and tokenizer in `saved_summary_model/`.
+6. Download the `saved_summary_model` folder from the Colab Files panel if you want to run the FastAPI application locally. Place it beside `app.py`.
+
+**Note:** The dataset CSVs and trained model checkpoint are not stored in this repository. Each person running the notebook must provide the dataset files and train their own model (or use their own saved checkpoint). Training time depends on the Colab hardware and availability.
+
+## Generate your own summary
+
+After training, run the final interactive cell in the notebook. Enter or paste any conversation when prompted; the fine-tuned model will generate and print a summary. You can repeat this with different conversations. You can also use the web application locally: paste a conversation into the text box and click **Generate Summary**.
+
 ## Run locally
 
 ### 1. Clone the repository
@@ -141,7 +158,7 @@ python -m pip install -r requirements.txt
 
 ### 4. Add the fine-tuned model
 
-Run `notebooks/text_summarizer.ipynb` after placing the required SAMSum CSV files in the repository root. The notebook saves the trained model and tokenizer to:
+Run `notebooks/text_summarizer.ipynb` in Google Colab or locally after providing the required SAMSum CSV files. The notebook saves the trained model and tokenizer to:
 
 ```text
 saved_summary_model/
